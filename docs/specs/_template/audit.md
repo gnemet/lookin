@@ -18,7 +18,7 @@
 
 | Req | Mechanism | Verified how (build/test/smoke) | Accepted how (journey + performance) | Code reviewer | QA acceptance owner | Status |
 |---|---|---|---|---|---|---|
-| U1/E1 | `<design mechanism>` | `<test / smoke>` | `<user journey + SLA met>` | `<name>` | `<name>` | ⬜ / 🟡 / ✅ |
+| U1/E1 | `<design mechanism>` | `<test / smoke>` | `<user journey + SLO-nn met>` | `<name>` | `<name>` | ⬜ / 🟡 / ✅ |
 
 ## Accepted residual risk
 *Risks knowingly accepted for this release, with the trust assumption that makes them acceptable.*

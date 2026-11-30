@@ -9,6 +9,15 @@
 > Status: draft — one of draft / active / done (YYYY-MM-DD) / superseded → [[spec]] / abandoned (YYYY-MM-DD, reason).
 > Status legend: `[x]` verified · `[~]` partial · `[ ]` planned.
 >
+> Table form (new specs, since 2026-10-19): one table per pattern heading, one row per requirement,
+> columns `ID | Pattern | Status | Goal | Clause`. `ID` matches `^[UESXO][0-9]+$` and starts with `Pattern`;
+> `Status` is `[x]`, `[~]` or `[ ]`; `Goal` is a `G#` from `brief.md`. Existing specs keep bullets.
+> Schema: `docs/schemas/specs/requirements.schema.yaml` (registered in `scripts/registry/doc_types.yaml`);
+> `CHECK-doc_schema` validates it. A pipe inside a clause is written `\|`.
+>
+> Service levels: a clause that serves a product SLA cites its id (`SLO-<nn>`) and never restates the
+> number — the SLA is its one home (`docs/rules/03_testing_verification/service_levels.md`).
+>
 > Placeholders are written in backticks (`` `<system>` ``) — a bare `<system>` is parsed as an
 > HTML tag and silently dropped by every Markdown renderer.
 >
@@ -20,16 +29,31 @@
 > - Unwanted:    ***If** `<condition>`, **then** the `<system>` **shall** `<response>`.*
 
 ## U — Ubiquitous
-- **U1** `[ ]` (G?) The `<system>` **shall** `<response>`.
+
+| ID | Pattern | Status | Goal | Clause |
+|---|---|---|---|---|
+| U1 | U | `[ ]` | G? | The `<system>` **shall** `<response>`. |
 
 ## E — Event-driven
-- **E1** `[ ]` (G?) **When** `<trigger>`, the `<system>` **shall** `<response>`.
+
+| ID | Pattern | Status | Goal | Clause |
+|---|---|---|---|---|
+| E1 | E | `[ ]` | G? | **When** `<trigger>`, the `<system>` **shall** `<response>`. |
 
 ## S — State-driven
-- **S1** `[ ]` (G?) **While** `<state>`, the `<system>` **shall** `<response>`.
+
+| ID | Pattern | Status | Goal | Clause |
+|---|---|---|---|---|
+| S1 | S | `[ ]` | G? | **While** `<state>`, the `<system>` **shall** `<response>`. |
 
 ## X — Unwanted behavior
-- **X1** `[ ]` (G?) **If** `<condition>`, **then** the `<system>` **shall** `<response>`.
+
+| ID | Pattern | Status | Goal | Clause |
+|---|---|---|---|---|
+| X1 | X | `[ ]` | G? | **If** `<condition>`, **then** the `<system>` **shall** `<response>`. |
 
 ## O — Optional / conditional
-- **O1** `[ ]` (G?) **Where** `<feature enabled>`, the `<system>` **shall** `<response>`.
+
+| ID | Pattern | Status | Goal | Clause |
+|---|---|---|---|---|
+| O1 | O | `[ ]` | G? | **Where** `<feature enabled>`, the `<system>` **shall** `<response>`. |
