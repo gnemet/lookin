@@ -54,6 +54,7 @@ palette and the strings.
 | UA-X1 | X-01 | Every click region, TOC item and TOC group header **shall** be keyboard-operable: a `<button>`, or `role` plus `tabindex="0"` plus an Enter/Space handler. A group header **shall** carry `aria-expanded`. |
 | UA-X2 | X-02 | The diagram **shall** offer keyboard zoom in, zoom out and fit (`+`, `-`, `0`) and arrow-key pan, plus icon buttons for zoom and fit. |
 | UA-X3 | X-03 | Every declared foreground/background pair **shall** meet 4.5:1 for text and 3:1 for non-text. The pairs are text and accent ink on the three surfaces, borders, and tone icons on the TOC background. A focus ring **shall** be visible (`:focus-visible`). |
+| UA-X4 | found 2026-12-05 | **When** a Markdown document is shown, every heading **shall** carry an `id`: the GitHub slug of its text (lower case, punctuation dropped, spaces to `-`, a repeat numbered `-1`, `-2`). A `doc.md#slug` reference from a config and an in-document `#slug` link **shall** scroll the panel to that heading without changing the page address. |
 | UA-C1 | C-01, C-02 | Every icon-only button **shall** carry `aria-label` and `data-tip`. Back, Home and the language switch **shall** be icon-only, with no text span inside. |
 | UA-C2 | C-03 | No `ph-robot` glyph **shall** appear; the AI glyph is `ph-sparkle`. |
 | UA-C3 | C-04 | `index.html` **shall** carry no literal English tip, label or hint. Chrome text **shall** come from `i18n.json`, which **shall** have the same keys in `en` and `hu`. |
@@ -73,6 +74,7 @@ committed red before the fix.
   exposed renderer on hostile input: `<script>`, `<img onerror>`, `javascript:` links and an
   entity-encoded `javascript:` link.
 - UA-X3 computes WCAG ratios from the `:root` values.
+- UA-X4 is behavioural: the Node run renders headings (a repeat, punctuation, an emoji) and checks the ids; a scan checks the panel's delegated `a[href^="#"]` handler calls `scrollToAnchor`. Since marked v5 the parser no longer writes heading ids, so the config anchors (`jiramntr/security.md#folder-acl`) found nothing.
 - The browser check of the keyboard walk and the rendered contrast is the owner's acceptance (A9).
 
 ## Out of scope
