@@ -59,6 +59,7 @@ palette and the strings.
 | UA-C2 | C-03 | No `ph-robot` glyph **shall** appear; the AI glyph is `ph-sparkle`. |
 | UA-C3 | C-04 | `index.html` **shall** carry no literal English tip, label or hint. Chrome text **shall** come from `i18n.json`, which **shall** have the same keys in `en` and `hu`. |
 | UA-C4 | C-05 | The language switch **shall not** overwrite its own content; it keeps its glyph. |
+| UA-C5 | found 2026-12-05 | No diagram source (`layers/**/*.mmd`), config tooltip (`configs/*.yaml`) or document (`docs/**/*.md`) **shall** carry the robot emoji 🤖 as the AI mark. A diagram label cannot carry `ph-sparkle`, so the label says AI in words; the pre-rendered PNGs are regenerated from the changed sources with `generate_png.sh`. |
 | UA-G1 | G-01 | Outside `:root`, `style.css` **shall** carry no hex colour and no `rgb()`/`rgba()` with a numeric first argument. |
 | UA-G2 | G-03 | Every `font-family` in `style.css` **shall** be a `var(--font-*)` token. |
 | UA-G3 | G-04 | `.loading` **shall** have no fixed `height`. The diagram canvas **shall** have no literal `min-height` and no `vh` cap: it fills the main area (`flex: 1 1 auto; min-height: 0`). |
