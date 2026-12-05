@@ -28,8 +28,8 @@ fails=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1: $2"; fails=$((fails+1)); }
 
-# expected file set: index.html, favicon.svg, .nojekyll + tracked vendor/ files
-expected() { { printf '%s\n' index.html favicon.svg .nojekyll; git -C "$REPO" ls-files vendor; } | sort; }
+# expected file set: index.html, landing.css, tokens.css, favicon.svg, .nojekyll + tracked vendor/ files
+expected() { { printf '%s\n' index.html landing.css tokens.css favicon.svg .nojekyll; git -C "$REPO" ls-files vendor; } | sort; }
 want_n=$(expected | wc -l)
 
 # ── PT1: push=false assembles exactly the site ──────────────────────────────

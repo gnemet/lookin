@@ -8,6 +8,8 @@ theme: handDrawn
 languages: [en, hu]
 
 # ── Sources: connected project repos ────────────────────────────
+# tone: info | success | warning | danger | violet | teal | accent — mapped to tokens.css colours
+# icon: the Phosphor glyph of the source's layers in the TOC (a layer may set its own icon:)
 sources:
   jiramntr:
     label: "Jiramntr"
@@ -15,39 +17,45 @@ sources:
     path: "../jiramntr"
     catalogs: "internal/catalog/*.json"
     diagrams: "docs/architecture/*.mmd"
-    color: "#3498db"
+    tone: info          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-database
 
   johanna:
     label: "Johanna"
     label_hu: "Johanna"
     path: "../johanna"
     diagrams: "docs/*.mmd"
-    color: "#27ae60"
+    tone: success          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-sparkle
 
   aichat:
     label: "ai-chat"
     label_hu: "ai-chat"
     path: "../ai-chat"
-    color: "#9b59b6"
+    tone: violet          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-lightning
 
   mcp-forge:
     label: "MCP-Forge"
     label_hu: "MCP-Forge"
     path: "../mcp-forge"
-    color: "#e74c3c"
+    tone: danger          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-wrench
 
   datagrid:
     label: "Datagrid"
     label_hu: "Datagrid"
     path: "../datagrid"
     diagrams: "docs/*.mmd"
-    color: "#e67e22"
+    tone: warning          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-table
 
   lookin:
     label: "LookIn"
     label_hu: "LookIn"
     path: "."
-    color: "#1abc9c"
+    tone: teal          # a palette role (style.css [data-tone]), never a hex
+    icon: ph-magnifying-glass
 
 # ── Table of Contents (Curated Navigation) ──────────────────────
 toc:
@@ -95,6 +103,7 @@ layers:
   # Level 0: Enterprise ecosystem
   # ═══════════════════════════════════════════════════════════════
   - id: enterprise
+    icon: ph-buildings
     title: "platform-base"
     title_hu: "platform-base"
     file: layers/jira-monitor/enterprise.mmd
@@ -150,6 +159,7 @@ layers:
   # Level 0b: platform-base full architecture (chalkboard canvas)
   # ═══════════════════════════════════════════════════════════════
   - id: platform_base_arch
+    icon: ph-buildings
     title: "platform-base Architecture"
     title_hu: "platform-base Architektúra"
     render: image

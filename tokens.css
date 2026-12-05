@@ -1,0 +1,41 @@
+/* tokens.css — lookin's one palette (A1, ui_minimal_elegant.md § Palette): loaded by style.css (the
+   viewer) and by landing.html (the public page), so both pages draw from the same set. Colour
+   literals live here and nowhere else (scripts/tests/uiux_audit_test.sh UA-G1, UA-S5, UA-X3). */
+:root {
+    --primary-bg: #2b2b2b;
+    --primary-bg-rgb: 43, 43, 43;
+    --secondary-bg: #333333;
+    --card-bg: #363636;
+    --accent-color: #C42728;
+    --accent-rgb: 196, 39, 40;
+    --accent-hover: #A31F21;
+    /* derived ink of the brand red for text and state markers: >= 4.5:1 on every surface (DES-09, UX-12) */
+    --accent-ink: #F17E7F;
+    --text-color: #f0e6d3;
+    --text-muted: #b8a990;
+    --border-color: #555;
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    --success-color: #26de81;
+    --success-rgb: 38, 222, 129;
+    --danger-color: #eb4d4b;
+    --danger-rgb: 235, 77, 75;
+    --warning-color: #f39c12;
+    --warning-rgb: 243, 156, 18;
+    --info-color: #3498db;
+    --info-rgb: 52, 152, 219;
+    --bg-hover: rgba(255, 255, 255, 0.1);
+    --radius: 12px;
+    --compact-height: 2.22rem;
+    --header-h: 50px;
+    --footer-h: 36px;
+    --font-hand: 'Caveat', cursive;
+    --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+    --violet-color: #BB8FCE;
+    --violet-rgb: 187, 143, 206;
+    --teal-color: #1abc9c;
+    --teal-rgb: 26, 188, 156;
+    --white-rgb: 255, 255, 255;
+    --shadow-rgb: 0, 0, 0;
+    --on-accent: #ffffff;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

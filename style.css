@@ -1,36 +1,9 @@
 /* LookIn — Ported from Jiramntr/Johanna UI Standard v2.0 */
 
+@import url('tokens.css');
 @import url('vendor/caveat.css');
 @import url('vendor/inter.css');
 
-/* ── Design Tokens (from jiramntr base.css) ──────────────────── */
-:root {
-    --primary-bg: #2b2b2b;
-    --primary-bg-rgb: 43, 43, 43;
-    --secondary-bg: #333333;
-    --card-bg: #363636;
-    --accent-color: #C42728;
-    --accent-rgb: 196, 39, 40;
-    --accent-hover: #A31F21;
-    --text-color: #f0e6d3;
-    --text-muted: #b8a990;
-    --border-color: #555;
-    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-    --success-color: #26de81;
-    --success-rgb: 38, 222, 129;
-    --danger-color: #eb4d4b;
-    --warning-color: #f39c12;
-    --warning-rgb: 243, 156, 18;
-    --info-color: #3498db;
-    --info-rgb: 52, 152, 219;
-    --bg-hover: rgba(255, 255, 255, 0.1);
-    --radius: 12px;
-    --compact-height: 2.22rem;
-    --header-h: 50px;
-    --footer-h: 36px;
-    --font-hand: 'Caveat', cursive;
-    --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
-}
 
 * {
     margin: 0;
@@ -45,10 +18,12 @@ body {
         radial-gradient(ellipse at 20% 50%, rgba(40, 60, 40, 0.3) 0%, transparent 70%),
         radial-gradient(ellipse at 80% 50%, rgba(30, 50, 50, 0.2) 0%, transparent 70%);
     color: var(--text-color);
-    min-height: 100vh;
+    /* viewport-locked shell (ui_shell_pages.md § Scroll & viewport): the window never scrolls;
+       header and footer are flex rows, the diagram area takes the rest and scrolls inside */
+    height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    overflow: hidden;
     line-height: 1.5;
 }
 
@@ -60,11 +35,7 @@ header {
     display: flex;
     align-items: center;
     padding: 0 16px;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
+    flex: none;
 }
 
 .header-left {
@@ -97,34 +68,6 @@ header h1 {
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-/* Breadcrumb */
-#breadcrumb {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    font-size: 0.85rem;
-}
-
-#breadcrumb .crumb {
-    cursor: pointer;
-    color: var(--info-color);
-    transition: color 0.2s;
-    font-weight: 500;
-}
-
-#breadcrumb .crumb:hover {
-    color: var(--accent-color);
-}
-
-#breadcrumb .sep {
-    color: var(--text-muted);
-}
-
-#breadcrumb .current {
-    color: var(--text-color);
-    font-weight: 600;
 }
 
 .header-center {
@@ -190,8 +133,8 @@ header h1 {
     align-items: center;
     justify-content: center;
     padding: 8px 24px;
-    margin-top: var(--header-h);
-    min-height: 400px;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
 }
 
@@ -559,6 +502,31 @@ header h1 {
     text-overflow: ellipsis;
 }
 
+/* A nested layer under a child (auto TOC) */
+.toc-item--sub {
+    padding-left: 24px;
+    font-size: 0.8rem;
+}
+
+.toc-group-icon {
+    margin-right: 4px;
+    opacity: 0.8;
+}
+
+/* Source tone: a YAML source names a palette role, the role maps to a token (no inline colour) */
+[data-tone="info"] { --tone: var(--info-color); --tone-rgb: var(--info-rgb); }
+[data-tone="success"] { --tone: var(--success-color); --tone-rgb: var(--success-rgb); }
+[data-tone="warning"] { --tone: var(--warning-color); --tone-rgb: var(--warning-rgb); }
+[data-tone="danger"] { --tone: var(--danger-color); --tone-rgb: var(--danger-rgb); }
+[data-tone="violet"] { --tone: var(--violet-color); --tone-rgb: var(--violet-rgb); }
+[data-tone="teal"] { --tone: var(--teal-color); --tone-rgb: var(--teal-rgb); }
+[data-tone="accent"] { --tone: var(--accent-ink); --tone-rgb: var(--accent-rgb); }
+
+.toc-item[data-tone] .toc-item-icon {
+    color: var(--tone);
+    opacity: 1;
+}
+
 /* Active (current) layer */
 .toc-item.toc-active {
     background: rgba(var(--accent-rgb), 0.1);
@@ -632,6 +600,33 @@ header h1 {
     padding: 12px 16px;
 }
 
+/* Catalog metadata header and panel messages (were inline style= strings in app.js) */
+.table-meta {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: var(--primary-bg);
+    border-radius: 8px;
+    font-size: 0.82rem;
+}
+
+.table-meta-desc {
+    color: var(--text-color);
+    margin: 0 0 4px;
+}
+
+.table-meta-schema {
+    color: var(--info-color);
+    margin-right: 12px;
+}
+
+.table-meta-type {
+    color: var(--warning-color);
+}
+
+.panel-error {
+    color: var(--text-muted);
+}
+
 #table-content table {
     width: 100%;
     border-collapse: collapse;
@@ -685,11 +680,7 @@ footer {
     border-top: 1px solid var(--border-color);
     font-size: 0.72rem;
     color: var(--text-muted);
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 900;
+    flex: none;
 }
 
 #source-badge {
@@ -697,7 +688,17 @@ footer {
     align-items: center;
     gap: 6px;
     font-weight: 600;
-    color: var(--accent-color);
+    color: var(--text-color);
+    padding: 0 8px;
+    border-radius: 4px;
+}
+
+#source-badge[data-tone] {
+    background: rgba(var(--tone-rgb), 0.19);
+}
+
+#source-badge[data-tone] i {
+    color: var(--tone);
 }
 
 .footer-sep {

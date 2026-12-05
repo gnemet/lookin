@@ -35,6 +35,8 @@ That's it. No others without an explicit conversation.
 | `index.html` | Single entry, minimal scaffold |
 | `app.js` | All JS — config loading, rendering, drill-down |
 | `style.css` | All CSS — dark theme only |
+| `tokens.css` | The one palette (`:root` tokens) — imported by `style.css`, linked by `landing.html` |
+| `landing.css` | The landing page's CSS (colours only from `tokens.css`) |
 | `configs/<project>.yaml` | Per-project diagram + catalog config |
 | `catalogs/<project>/*.yaml` | Per-project drill-down catalog |
 | `assets/*.png` | Pre-rendered diagrams (preferred) |

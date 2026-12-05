@@ -26,8 +26,9 @@ tenant:  pf
 
 ## Step: assemble — shell
 
-The site manifest is the `SITE` list: one `source published-path` pair per line. It is exactly what
-the retired Actions workflow published. `vendor/` is taken from `git ls-files`, so untracked local
+The site manifest is the `SITE` list: one `source published-path` pair per line. It is what the
+retired Actions workflow published, plus the page's own stylesheets `landing.css` and `tokens.css`
+(the inline style moved out on 2026-12-05). `vendor/` is taken from `git ls-files`, so untracked local
 files never go public.
 
 ```yaml
@@ -39,6 +40,8 @@ config:
   script: |
     set -eu
     SITE='landing.html index.html
+    landing.css landing.css
+    tokens.css tokens.css
     favicon.svg favicon.svg'
     case "$OUT" in ''|'{{'*) OUT="$(mktemp -d)" ;; esac
     mkdir -p "$OUT"

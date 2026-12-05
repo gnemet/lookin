@@ -12,7 +12,6 @@
     // ── DOM refs ────────────────────────────────────────────────
     const $diagram = document.getElementById('diagram');
     const $title = document.getElementById('layer-title');
-    const $breadcrumb = document.getElementById('breadcrumb');
     const $sourceBadge = document.getElementById('source-badge');
     const $tablePanel = document.getElementById('table-panel');
     const $tableName = document.getElementById('table-name');
@@ -21,7 +20,7 @@
 
     // ── Init ────────────────────────────────────────────────────
     async function init() {
-        $diagram.innerHTML = '<div class="loading">Loading LookIn...</div>';
+        showStatus($diagram, 'Loading LookIn...');
 
         try {
             // Multi-enterprise: ?config=<name> (default: platform-base)
@@ -42,7 +41,7 @@
             buildTOC();
             await navigateTo('enterprise');
         } catch (err) {
-            $diagram.innerHTML = `<div class="loading">Error: ${err.message}</div>`;
+            showStatus($diagram, 'Error: ' + err.message);
             console.error('LookIn init error:', err);
         }
     }
@@ -151,7 +150,6 @@
 
         currentLayer = layer;
         history.push(layerId);
-        updateBreadcrumb();
         updateTitle();
         updateSourceBadge();
         closePanel();
@@ -169,9 +167,45 @@
         navigateTo(prevId);
     }
 
+    // ── DOM helpers: createElement + textContent, never an HTML string (S-04) ──
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+    }
+
+    function icon(name) {
+        const i = el('i', 'ph ' + name);
+        i.setAttribute('aria-hidden', 'true');
+        return i;
+    }
+
+    function showStatus(container, text) {
+        container.replaceChildren(el('div', 'loading', text));
+    }
+
+    // Mermaid returns SVG markup (sanitised by Mermaid's strict security level); it is parsed as
+    // an SVG document and adopted, never assigned as an HTML string.
+    function parseSvg(svgText) {
+        const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+        return document.importNode(doc.documentElement, true);
+    }
+
+    function showPanelError(text, detail) {
+        const p = el('p', 'panel-error', text);
+        if (detail) {
+            p.appendChild(document.createElement('br'));
+            p.appendChild(el('small', null, detail));
+        }
+        $tableContent.replaceChildren(p);
+        $tablePanel.classList.remove('hidden');
+        $tablePanel.classList.add('visible');
+    }
+
     // ── Render Diagram ──────────────────────────────────────────
     async function renderDiagram(layer) {
-        $diagram.innerHTML = '<div class="loading">Rendering...</div>';
+        showStatus($diagram, 'Rendering...');
 
         // Branch: explicit image mode
         if (layer.render === 'image' && layer.image) {
@@ -212,7 +246,7 @@
 
             const id = 'mmd-' + Date.now();
             const { svg } = await window.mermaidLib.render(id, mmdText);
-            $diagram.innerHTML = svg;
+            $diagram.replaceChildren(parseSvg(svg));
 
             // Auto-fit SVG viewBox to show all nodes
             autoFitSVG();
@@ -222,7 +256,7 @@
 
             console.log(`[LookIn] Rendered layer: ${layer.id}`);
         } catch (err) {
-            $diagram.innerHTML = `<div class="loading">Render error: ${err.message}</div>`;
+            showStatus($diagram, 'Render error: ' + err.message);
             console.error('Render error:', err);
         }
     }
@@ -294,12 +328,11 @@
                 }
             }
 
-            $diagram.innerHTML = '';
-            $diagram.appendChild(wrapper);
+            $diagram.replaceChildren(wrapper);
 
             console.log(`[LookIn] Rendered image layer: ${layer.id} (${layer.clickRegions?.length || 0} click regions)`);
         } catch (err) {
-            $diagram.innerHTML = `<div class="loading">Image error: ${err.message}</div>`;
+            showStatus($diagram, 'Image error: ' + err.message);
             console.error('Image render error:', err);
         }
     }
@@ -449,61 +482,64 @@
 
             $tableName.textContent = data.title || catalogFile.replace('.json', '');
 
-            let html = '';
+            const parts = [];
 
-            // Show table metadata header
+            // Table metadata header
             if (data.description || data.schema || data.table_type) {
-                html += `<div style="margin-bottom:12px; padding:10px; background:var(--primary-bg); border-radius:8px; font-size:0.82rem;">`;
-                if (data.description) html += `<p style="color:var(--text-color); margin:0 0 6px;">${escapeHtml(data.description)}</p>`;
-                if (data.schema) html += `<span style="color:var(--info-color); margin-right:12px;">📦 ${escapeHtml(data.schema)}</span>`;
-                if (data.table_type) html += `<span style="color:var(--warning-color);">📋 ${escapeHtml(data.table_type)}</span>`;
-                html += `</div>`;
+                const meta = el('div', 'table-meta');
+                if (data.description) meta.appendChild(el('p', 'table-meta-desc', data.description));
+                if (data.schema) {
+                    const sch = el('span', 'table-meta-schema');
+                    sch.append(icon('ph-database'), ' ' + data.schema);
+                    meta.appendChild(sch);
+                }
+                if (data.table_type) {
+                    const tt = el('span', 'table-meta-type');
+                    tt.append(icon('ph-table'), ' ' + data.table_type);
+                    meta.appendChild(tt);
+                }
+                parts.push(meta);
             }
-
-            html += '<table><thead><tr>';
 
             // Detect format: enriched (has type/desc) vs old datagrid format
             const columnsObj = data.columns || (data.datagrid && data.datagrid.columns) || {};
+            const table = el('table');
+            const headRow = el('tr');
+            const tbody = el('tbody');
+            const addRow = (cells) => {
+                const tr = el('tr');
+                for (const [cls, text] of cells) tr.appendChild(el('td', cls, text));
+                tbody.appendChild(tr);
+            };
 
             if (typeof columnsObj === 'object' && !Array.isArray(columnsObj)) {
                 const firstVal = Object.values(columnsObj)[0] || {};
 
                 if (firstVal.type || firstVal.desc) {
                     // Enriched format: { col_name: { type, desc } }
-                    html += '<th>Column</th><th>Type</th><th>Description</th>';
-                    html += '</tr></thead><tbody>';
+                    for (const h of ['Column', 'Type', 'Description']) headRow.appendChild(el('th', null, h));
                     for (const [colName, colConfig] of Object.entries(columnsObj)) {
-                        html += `<tr>`;
-                        html += `<td class="col-name">${escapeHtml(colName)}</td>`;
-                        html += `<td class="col-type">${escapeHtml(colConfig.type || '')}</td>`;
-                        html += `<td class="col-desc">${escapeHtml(colConfig.desc || '')}</td>`;
-                        html += `</tr>`;
+                        addRow([['col-name', colName], ['col-type', colConfig.type || ''], ['col-desc', colConfig.desc || '']]);
                     }
                 } else {
                     // Old datagrid format: { col_name: { labels: {en, hu} } }
-                    html += '<th>Column</th><th>Label (EN)</th><th>Label (HU)</th>';
-                    html += '</tr></thead><tbody>';
+                    for (const h of ['Column', 'Label (EN)', 'Label (HU)']) headRow.appendChild(el('th', null, h));
                     for (const [colName, colConfig] of Object.entries(columnsObj)) {
-                        const labelEn = colConfig.labels?.en || colName;
-                        const labelHu = colConfig.labels?.hu || '';
-                        html += `<tr>`;
-                        html += `<td class="col-name">${escapeHtml(colName)}</td>`;
-                        html += `<td class="col-desc">${escapeHtml(labelEn)}</td>`;
-                        html += `<td class="col-desc">${escapeHtml(labelHu)}</td>`;
-                        html += `</tr>`;
+                        addRow([['col-name', colName], ['col-desc', colConfig.labels?.en || colName], ['col-desc', colConfig.labels?.hu || '']]);
                     }
                 }
             }
 
-            html += '</tbody></table>';
-            $tableContent.innerHTML = html;
+            const thead = el('thead');
+            thead.appendChild(headRow);
+            table.append(thead, tbody);
+            parts.push(table);
+            $tableContent.replaceChildren(...parts);
 
             $tablePanel.classList.remove('hidden');
             $tablePanel.classList.add('visible');
         } catch (err) {
-            $tableContent.innerHTML = `<p style="color: var(--text-muted)">Catalog not found: ${catalogFile}<br><small>${err.message}</small></p>`;
-            $tablePanel.classList.remove('hidden');
-            $tablePanel.classList.add('visible');
+            showPanelError('Catalog not found: ' + catalogFile, err.message);
         }
     }
 
@@ -528,9 +564,11 @@
             $tableName.textContent = docName;
 
             if (window.marked) {
-                $tableContent.innerHTML = `<div class="md-content">${window.marked.parse(mdText)}</div>`;
+                const box = el('div', 'md-content');
+                box.appendChild(document.createRange().createContextualFragment(renderMarkdown(mdText)));
+                $tableContent.replaceChildren(box);
             } else {
-                $tableContent.innerHTML = `<pre class="md-content">${escapeHtml(mdText)}</pre>`;
+                $tableContent.replaceChildren(el('pre', 'md-content', mdText));
             }
 
             $tablePanel.classList.remove('hidden');
@@ -541,9 +579,7 @@
                 scrollToAnchor(anchor);
             }
         } catch (err) {
-            $tableContent.innerHTML = `<p style="color: var(--text-muted)">Doc not found: docs/${docFile}<br><small>${err.message}</small></p>`;
-            $tablePanel.classList.remove('hidden');
-            $tablePanel.classList.add('visible');
+            showPanelError('Doc not found: docs/' + docFile, err.message);
         }
     }
 
@@ -578,30 +614,6 @@
         }
     }
 
-    // ── Show .mmd source as doc (dblclick on drill nodes) ───────
-    async function showMmdAsDoc(mmdFile, title) {
-        try {
-            const mmdText = await fetch(mmdFile + '?v=' + Date.now()).then(r => {
-                if (!r.ok) throw new Error(`${r.status}`);
-                return r.text();
-            });
-
-            $tableName.textContent = `📋 ${title}`;
-            $tableContent.innerHTML = `
-                <div style="margin-bottom:10px; color:var(--text-muted); font-size:0.8rem;">
-                    Source: <code>${escapeHtml(mmdFile)}</code>
-                </div>
-                <pre class="md-content" style="white-space:pre; font-family:'Caveat',cursive; font-size:15px; line-height:1.6; color:var(--text-color);">${escapeHtml(mmdText)}</pre>`;
-
-            $tablePanel.classList.remove('hidden');
-            $tablePanel.classList.add('visible');
-        } catch (err) {
-            $tableContent.innerHTML = `<p style="color: var(--text-muted)">File not found: ${mmdFile}<br><small>${err.message}</small></p>`;
-            $tablePanel.classList.remove('hidden');
-            $tablePanel.classList.add('visible');
-        }
-    }
-
     function closePanel() {
         $tablePanel.classList.remove('visible');
         $tablePanel.classList.add('hidden');
@@ -616,7 +628,7 @@
         const $tree = document.getElementById('toc-tree');
         if (!$tree || !config || !config.layers) return;
 
-        $tree.innerHTML = '';
+        $tree.replaceChildren();
 
         // Case A: Curated TOC from YAML
         if (config.toc && Array.isArray(config.toc)) {
@@ -631,16 +643,8 @@
 
     function renderCuratedTOC($tree) {
         for (const group of config.toc) {
-            const header = document.createElement('div');
-            header.className = 'toc-group-header';
             const groupTitle = lang === 'hu' && group.group_hu ? group.group_hu : group.group;
-            const icon = group.icon || 'ph-folders';
-
-            header.innerHTML = `
-                <i class="ph ph-caret-down toc-group-chevron"></i>
-                <i class="ph ${icon}" style="margin-right:4px; opacity:0.8;"></i>
-                <span>${groupTitle}</span>
-                <span class="toc-group-count">${group.layers.length}</span>`;
+            const header = groupHeader(groupTitle, group.icon || 'ph-stack', group.layers.length);
 
             const container = document.createElement('div');
             container.className = 'toc-group-items';
@@ -663,6 +667,22 @@
             $tree.appendChild(header);
             $tree.appendChild(container);
         }
+    }
+
+    function groupHeader(title, iconName, count) {
+        const header = el('div', 'toc-group-header');
+        header.appendChild(icon('ph-caret-down toc-group-chevron'));
+        if (iconName && /^ph-[a-z0-9-]+$/.test(iconName)) header.appendChild(icon(iconName + ' toc-group-icon'));
+        header.appendChild(el('span', null, title));
+        header.appendChild(el('span', 'toc-group-count', count));
+        return header;
+    }
+
+    // A source names a palette role (tone), never a colour: the CSS maps the role to a token (G-02).
+    const TONES = ['info', 'success', 'warning', 'danger', 'violet', 'teal', 'accent'];
+    function sourceTone(sourceId) {
+        const src = sourceId && config.sources ? config.sources[sourceId] : null;
+        return src && TONES.includes(src.tone) ? src.tone : null;
     }
 
     function renderAutoTOC($tree) {
@@ -693,13 +713,8 @@
             if (children.length === 0) {
                 $tree.appendChild(createTOCItem(root));
             } else {
-                const header = document.createElement('div');
-                header.className = 'toc-group-header';
                 const rootTitle = lang === 'hu' && root.title_hu ? root.title_hu : root.title;
-                header.innerHTML = `
-                    <i class="ph ph-caret-down toc-group-chevron"></i>
-                    <span>${rootTitle}</span>
-                    <span class="toc-group-count">${children.length + 1}</span>`;
+                const header = groupHeader(rootTitle, null, children.length + 1);
 
                 const container = document.createElement('div');
                 container.className = 'toc-group-items';
@@ -714,8 +729,7 @@
                         .filter(sc => !children.includes(sc));
                     for (const sub of subChildren) {
                         const subItem = createTOCItem(sub);
-                        subItem.style.paddingLeft = '24px';
-                        subItem.style.fontSize = '0.8rem';
+                        subItem.classList.add('toc-item--sub');
                         container.appendChild(subItem);
                     }
                 }
@@ -739,18 +753,15 @@
         div.className = 'toc-item';
         div.setAttribute('data-layer-id', layer.id);
 
-        let icon = 'ph-file';
-        if (layer.source === 'jiramntr') icon = 'ph-database';
-        else if (layer.source === 'johanna') icon = 'ph-robot';
-        else if (layer.source === 'aichat') icon = 'ph-lightning';
-        else if (layer.source === 'mcp-forge') icon = 'ph-wrench';
-        else if (layer.id === 'enterprise' || layer.id === 'platform_base_arch') icon = 'ph-buildings';
-
-        const sourceColor = layer.source && config.sources[layer.source]
-            ? config.sources[layer.source].color : 'var(--text-muted)';
+        // The glyph is data: the layer's own icon, else its source's (configs/*.yaml, A3)
+        const src = layer.source && config.sources ? config.sources[layer.source] : null;
+        let iconName = layer.icon || (src && src.icon) || 'ph-file';
+        if (!/^ph-[a-z0-9-]+$/.test(iconName)) iconName = 'ph-file';
+        const tone = sourceTone(layer.source);
+        if (tone) div.dataset.tone = tone;
 
         const title = lang === 'hu' && layer.title_hu ? layer.title_hu : layer.title;
-        div.innerHTML = `<i class="ph ${icon}" style="color:${sourceColor}"></i><span class="toc-item-label">${title}</span>`;
+        div.replaceChildren(icon(iconName + ' toc-item-icon'), el('span', 'toc-item-label', title));
 
         div.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -806,34 +817,15 @@
         $title.textContent = title;
     }
 
-    function updateBreadcrumb() {
-        let html = '';
-        const uniqueHistory = [...new Set(history)];
-        uniqueHistory.forEach((id, i) => {
-            const layer = config.layers.find(l => l.id === id);
-            if (!layer) return;
-            const label = lang === 'hu' && layer.title_hu ? layer.title_hu : layer.title;
-
-            if (i < uniqueHistory.length - 1) {
-                html += `<span class="crumb" onclick="window.lookInNav('${id}')">${label}</span>`;
-                html += `<span class="sep">›</span>`;
-            } else {
-                html += `<span class="current">${label}</span>`;
-            }
-        });
-        if ($breadcrumb) $breadcrumb.innerHTML = html;
-    }
-
     function updateSourceBadge() {
-        if (currentLayer.source) {
-            const src = config.sources[currentLayer.source];
-            if (src) {
-                $sourceBadge.textContent = `📦 ${src.label}`;
-                $sourceBadge.style.background = `${src.color}30`;
-                $sourceBadge.style.color = src.color;
-            }
+        const src = currentLayer.source && config.sources ? config.sources[currentLayer.source] : null;
+        const tone = sourceTone(currentLayer.source);
+        if (tone) $sourceBadge.dataset.tone = tone; else delete $sourceBadge.dataset.tone;
+        if (src) {
+            const iconName = /^ph-[a-z0-9-]+$/.test(src.icon || '') ? src.icon : 'ph-package';
+            $sourceBadge.replaceChildren(icon(iconName), ' ' + src.label);
         } else {
-            $sourceBadge.textContent = '🔭 LookIn';
+            $sourceBadge.replaceChildren(icon('ph-magnifying-glass'), ' LookIn');
         }
     }
 
@@ -841,13 +833,58 @@
         lang = lang === 'en' ? 'hu' : 'en';
         document.getElementById('btn-lang').textContent = lang === 'en' ? '🌐' : '🇭🇺';
         updateTitle();
-        updateBreadcrumb();
     }
 
     function escapeHtml(str) {
         if (!str) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+
+    // ── Markdown: marked through an escaping renderer (after pipeline-forge pf-ui md-preview.js) ──
+    // A doc is repo-authored but not trusted: a raw HTML token is shown as text, and a link or image
+    // whose scheme is not http(s) / mailto loses its target. marked ships no sanitizer.
+    function safeUrl(href) {
+        try {
+            const named = { colon: ':', tab: '\t', newline: '\n' };
+            const h = String(href == null ? '' : href)
+                .replace(/&#x([0-9a-f]+);?/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+                .replace(/&#(\d+);?/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+                .replace(/&(colon|tab|newline);/gi, (_, n) => named[n.toLowerCase()])
+                .replace(/[\u0000-\u0020\u007f-\u009f]/g, '');
+            if (/^[^/?#]*&[A-Za-z]+;/.test(h)) return false;
+            const m = h.match(/^([A-Za-z][A-Za-z0-9+.-]*):/);
+            if (!m) return true;
+            const scheme = m[1].toLowerCase();
+            return scheme === 'http' || scheme === 'https' || scheme === 'mailto';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function renderMarkdown(mdText) {
+        const m = window.marked;
+        const base = m.Renderer.prototype;
+        const renderer = new m.Renderer();
+        // marked v9 passes (text, …); v13+ passes one token object — accept both.
+        renderer.html = function (tok) {
+            return escapeHtml(tok && typeof tok === 'object' ? tok.text : tok);
+        };
+        renderer.link = function (href, title, text) {
+            if (href && typeof href === 'object') {
+                return safeUrl(href.href) ? base.link.call(this, href) : this.parser.parseInline(href.tokens);
+            }
+            return safeUrl(href) ? base.link.call(this, href, title, text) : text;
+        };
+        renderer.image = function (href, title, text) {
+            if (href && typeof href === 'object') {
+                return safeUrl(href.href) ? base.image.call(this, href) : escapeHtml(href.text || '');
+            }
+            return safeUrl(href) ? base.image.call(this, href, title, text) : escapeHtml(text || '');
+        };
+        return m.parse(String(mdText || ''), { renderer: renderer });
+    }
+    window.lookInMarkdownHtml = renderMarkdown;
 
     // ── Global navigation API ───────────────────────────────────
     window.lookInNav = function (layerId) {

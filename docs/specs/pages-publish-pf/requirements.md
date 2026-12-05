@@ -4,8 +4,9 @@
 > Status legend: `[x]` verified · `[x]` partial · `[ ]` planned.
 
 - **PP-U1** `[x]` The `OPS-publish_pages` pipeline **shall** assemble the site as exactly
-  `index.html` (byte-equal to `landing.html`), `favicon.svg`, `.nojekyll` and the git-tracked files of
-  `vendor/`, and nothing else. (G1, G2)
+  `index.html` (byte-equal to `landing.html`), `landing.css` and `tokens.css` (its stylesheets since
+  `increment-uiux-audit-2026-12-05` moved the inline style out), `favicon.svg`, `.nojekyll` and the
+  git-tracked files of `vendor/`, and nothing else. (G1, G2)
 - **PP-E1** `[x]` **When** run with `push=true`, the pipeline **shall** commit the assembled site to the
   `gh-pages` branch and push it to `origin`. (G1)
 - **PP-X1** `[x]` **If** the assembled site equals the current `gh-pages` tree, **then** the pipeline
