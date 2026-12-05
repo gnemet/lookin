@@ -42,7 +42,7 @@ graph TB
         JSON_OUT["📊 --json<br/>Structured JSON catalog<br/>Collection-tagged<br/>Target: ragdb import"]
     end
 
-    subgraph CLAUDE["🤖 Claude Agent — Self-Teaching System"]
+    subgraph CLAUDE["Claude Agent — Self-Teaching System"]
         direction TB
         MODE1["📖 Mode 1: Teaching<br/>Reads DWH schema files<br/>→ creates mcp.knowledge rules<br/>architectural_rule + usage_example"]
         MODE2["🔄 Mode 2: Feedback<br/>Reads Ollama errors<br/>from mcp.feedback<br/>→ fixes → knowledge"]

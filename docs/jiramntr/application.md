@@ -5,7 +5,7 @@
 ## 📡 REST API
 | Endpoint | Purpose |
 |---|---|
-| `/api/chat` | 🤖 AI conversational SQL (Johanna) |
+| `/api/chat` | AI conversational SQL (Johanna) |
 | `/api/bi` | 📊 BI Query Library — run saved queries |
 | `/api/kpi` | 📈 KPI Dashboard — YAML-driven scoring |
 | `/api/employee` | 👤 Employee directory + hierarchy |

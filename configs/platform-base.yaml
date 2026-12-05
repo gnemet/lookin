@@ -528,7 +528,7 @@ layers:
       - label: "johanna"
         rect: [40, 42, 22, 12]
         drilldown: johanna
-        tooltip: "🤖 johanna :8082"
+        tooltip: "AI · johanna :8082"
       - label: "PostgreSQL 17"
         rect: [40, 62, 22, 18]
         drilldown: star_schema
@@ -652,7 +652,7 @@ layers:
         tooltip: "🧙 Phase 1 — Teacher generates Gold Standard SQL"
       - label: "Student (Ollama)"
         rect: [50, 10, 35, 25]
-        tooltip: "🤖 Phase 2 — Student is tested on 131 questions"
+        tooltip: "AI Phase 2 — Student is tested on 131 questions"
       - label: "Compare & Score"
         rect: [20, 40, 30, 10]
         tooltip: "📝 Phase 3 — Grading & comparison"
@@ -785,7 +785,7 @@ layers:
       - label: "AI SQL Lab"
         rect: [15, 88, 50, 10]
         drilldown: aichat_module
-        tooltip: "🤖 NL → MCP → SQL"
+        tooltip: "AI · NL → MCP → SQL"
 
   # ═══════════════════════════════════════════════════════════════
   # Level 3: Application

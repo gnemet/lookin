@@ -1,4 +1,4 @@
-# 🤖 Johanna — AI Chat Assistant
+# Johanna — AI Chat Assistant
 
 > *Ask questions in Hungarian or English — get SQL-powered answers*
 
