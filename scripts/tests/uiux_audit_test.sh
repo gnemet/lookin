@@ -270,6 +270,18 @@ if re.search(r"btn-lang'\)\.(textContent|innerText|innerHTML)\s*=", app):
     hits.append("toggleLang overwrites #btn-lang")
 res("UA-C4", hits, "language switch keeps its glyph")
 
+# UA-C5
+hits = []
+for base, ext in (("layers", ".mmd"), ("configs", ".yaml"), ("docs", ".md")):
+    for dp, _, fs in os.walk(os.path.join(root, base)):
+        if os.path.join(root, "docs", "specs") in dp: continue
+        for fn in fs:
+            if fn.endswith(ext):
+                rel = os.path.relpath(os.path.join(dp, fn), root)
+                for n, line in enumerate((read(rel) or "").splitlines(), 1):
+                    if "\U0001F916" in line: hits.append(f"{rel}:{n} robot emoji")
+res("UA-C5", hits, "no robot emoji in diagrams, configs or docs")
+
 # UA-G1
 hits = []
 for s, b in style_blocks:
