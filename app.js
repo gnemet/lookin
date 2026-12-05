@@ -54,6 +54,9 @@
         document.getElementById('btn-close-panel').addEventListener('click', closePanel);
         document.getElementById('btn-toc').addEventListener('click', toggleTOC);
         document.getElementById('btn-toc-close').addEventListener('click', toggleTOC);
+        document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(ZOOM_STEP));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
+        document.getElementById('btn-zoom-fit').addEventListener('click', resetZoom);
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
@@ -65,12 +68,25 @@
                     goBack();
                 }
             }
-            if (e.key === 'Backspace' && !e.target.matches('input, textarea')) {
+            // Global keys never fire while the reader types (Escape above always does)
+            if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'Backspace') {
                 e.preventDefault();
                 goBack();
             }
-            if ((e.key === 't' || e.key === 'T') && !e.target.matches('input, textarea')) {
+            if (e.key === 't' || e.key === 'T') {
                 toggleTOC();
+            }
+            // Keyboard zoom, fit and pan: the equivalent of wheel zoom and drag pan (X-02)
+            if (e.key === '+' || e.key === '=') { zoomBy(ZOOM_STEP); e.preventDefault(); }
+            else if (e.key === '-') { zoomBy(1 / ZOOM_STEP); e.preventDefault(); }
+            else if (e.key === '0') { resetZoom(); e.preventDefault(); }
+            else if (PAN_KEYS[e.key] && !e.target.closest('#toc-sidebar, #table-panel')) {
+                panX += PAN_KEYS[e.key][0];
+                panY += PAN_KEYS[e.key][1];
+                applyTransform();
+                e.preventDefault();
             }
         });
 
@@ -80,6 +96,16 @@
 
     // ── Pan & Zoom ──────────────────────────────────────────────
     let scale = 1, panX = 0, panY = 0, isPanning = false, startX, startY;
+    const ZOOM_STEP = 1.1, ZOOM_MIN = 0.3, ZOOM_MAX = 5, PAN_STEP = 40;
+    const PAN_KEYS = {
+        'ArrowLeft': [PAN_STEP, 0], 'ArrowRight': [-PAN_STEP, 0],
+        'ArrowUp': [0, PAN_STEP], 'ArrowDown': [0, -PAN_STEP],
+    };
+
+    function zoomBy(factor) {
+        scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, scale * factor));
+        applyTransform();
+    }
 
     function setupPanZoom() {
         const container = document.getElementById('diagram-container');
@@ -87,9 +113,7 @@
         // Wheel zoom
         container.addEventListener('wheel', (e) => {
             e.preventDefault();
-            const delta = e.deltaY > 0 ? 0.9 : 1.1;
-            scale = Math.min(5, Math.max(0.3, scale * delta));
-            applyTransform();
+            zoomBy(e.deltaY > 0 ? 1 / ZOOM_STEP : ZOOM_STEP);
         }, { passive: false });
 
         // Drag pan
@@ -179,6 +203,19 @@
         const i = el('i', 'ph ' + name);
         i.setAttribute('aria-hidden', 'true');
         return i;
+    }
+
+    // An SVG node cannot be a <button>: give it the button role, a tab stop and Enter/Space (X-01)
+    function keyActivate(node, label) {
+        node.setAttribute('role', 'button');
+        node.setAttribute('tabindex', '0');
+        node.setAttribute('aria-label', label);
+        node.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            }
+        });
     }
 
     function showStatus(container, text) {
@@ -284,7 +321,8 @@
             if (layer.clickRegions && Array.isArray(layer.clickRegions)) {
                 for (const region of layer.clickRegions) {
                     const [x, y, w, h] = region.rect || [0, 0, 10, 10];
-                    const div = document.createElement('div');
+                    const div = document.createElement('button');
+                    div.type = 'button';
                     div.className = 'click-region';
                     div.style.left = x + '%';
                     div.style.top = y + '%';
@@ -294,6 +332,7 @@
                     // Tooltip
                     if (region.tooltip || region.label) {
                         div.setAttribute('data-tip', region.tooltip || region.label);
+                        div.setAttribute('aria-label', region.tooltip || region.label);
                         const labelEl = document.createElement('span');
                         labelEl.className = 'region-label';
                         labelEl.textContent = region.label || '';
@@ -386,6 +425,7 @@
                     nodeGroup.style.cursor = 'pointer';
                     const cssClass = nodeConfig.doc ? 'node-doc' : 'node-drill';
                     nodeGroup.classList.add(cssClass);
+                    keyActivate(nodeGroup, nodeConfig.tooltip || nodeId);
                 }
 
                 if (nodeConfig.tooltip) {
@@ -447,6 +487,7 @@
                             n.style.cursor = 'pointer';
                             const cssClass = nodeConfig.doc ? 'node-doc' : 'node-drill';
                             n.classList.add(cssClass);
+                            keyActivate(n, nodeConfig.tooltip || nodeId);
                         }
 
                         n.addEventListener('click', (e) => {
@@ -658,6 +699,7 @@
 
             header.addEventListener('click', () => {
                 container.classList.toggle('collapsed');
+                header.setAttribute('aria-expanded', String(!container.classList.contains('collapsed')));
                 const chevron = header.querySelector('.toc-group-chevron');
                 chevron.className = container.classList.contains('collapsed')
                     ? 'ph ph-caret-right toc-group-chevron'
@@ -670,7 +712,9 @@
     }
 
     function groupHeader(title, iconName, count) {
-        const header = el('div', 'toc-group-header');
+        const header = el('button', 'toc-group-header');
+        header.type = 'button';
+        header.setAttribute('aria-expanded', 'true');
         header.appendChild(icon('ph-caret-down toc-group-chevron'));
         if (iconName && /^ph-[a-z0-9-]+$/.test(iconName)) header.appendChild(icon(iconName + ' toc-group-icon'));
         header.appendChild(el('span', null, title));
@@ -736,6 +780,7 @@
 
                 header.addEventListener('click', () => {
                     container.classList.toggle('collapsed');
+                header.setAttribute('aria-expanded', String(!container.classList.contains('collapsed')));
                     const chevron = header.querySelector('.toc-group-chevron');
                     chevron.className = container.classList.contains('collapsed')
                         ? 'ph ph-caret-right toc-group-chevron'
@@ -749,7 +794,8 @@
     }
 
     function createTOCItem(layer) {
-        const div = document.createElement('div');
+        const div = document.createElement('button');
+        div.type = 'button';
         div.className = 'toc-item';
         div.setAttribute('data-layer-id', layer.id);
 
@@ -786,6 +832,7 @@
                 group.classList.remove('collapsed');
                 const header = group.previousElementSibling;
                 if (header) {
+                    header.setAttribute('aria-expanded', 'true');
                     const chevron = header.querySelector('.toc-group-chevron');
                     if (chevron) chevron.className = 'ph ph-caret-down toc-group-chevron';
                 }

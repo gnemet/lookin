@@ -13,7 +13,7 @@
     --accent-ink: #F17E7F;
     --text-color: #f0e6d3;
     --text-muted: #b8a990;
-    --border-color: #555;
+    --border-color: #808080;           /* >= 3:1 on every surface (UX-12 non-text) */
     --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
     --success-color: #26de81;
     --success-rgb: 38, 222, 129;
@@ -21,8 +21,8 @@
     --danger-rgb: 235, 77, 75;
     --warning-color: #f39c12;
     --warning-rgb: 243, 156, 18;
-    --info-color: #3498db;
-    --info-rgb: 52, 152, 219;
+    --info-color: #5DADE2;             /* >= 4.5:1 on every surface (UX-12 text) */
+    --info-rgb: 93, 173, 226;
     --bg-hover: rgba(255, 255, 255, 0.1);
     --radius: 12px;
     --compact-height: 2.22rem;
