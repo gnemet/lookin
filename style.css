@@ -3,6 +3,7 @@
 @import url('tokens.css');
 @import url('vendor/caveat.css');
 @import url('vendor/inter.css');
+@import url('vendor/jetbrains-mono.css');
 
 
 * {
@@ -11,12 +12,25 @@
     box-sizing: border-box;
 }
 
+/* One themed scrollbar for every scroll surface (ui_controls.md § Scrollbars); no component restyles it */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+}
+
 body {
     font-family: var(--font-ui);
     background: var(--primary-bg);
     background-image:
-        radial-gradient(ellipse at 20% 50%, rgba(40, 60, 40, 0.3) 0%, transparent 70%),
-        radial-gradient(ellipse at 80% 50%, rgba(30, 50, 50, 0.2) 0%, transparent 70%);
+        radial-gradient(ellipse at 20% 50%, rgba(var(--glow-green-rgb), 0.3) 0%, transparent 70%),
+        radial-gradient(ellipse at 80% 50%, rgba(var(--glow-teal-rgb), 0.2) 0%, transparent 70%);
     color: var(--text-color);
     /* viewport-locked shell (ui_shell_pages.md § Scroll & viewport): the window never scrolls;
        header and footer are flex rows, the diagram area takes the rest and scrolls inside */
@@ -29,7 +43,8 @@ body {
 
 /* ── Header (from jiramntr .top-header) ──────────────────────── */
 header {
-    height: var(--header-h);
+    min-height: var(--header-h);
+    flex-wrap: wrap;
     background: var(--secondary-bg);
     border-bottom: 1px solid var(--border-color);
     display: flex;
@@ -104,9 +119,13 @@ button.toc-group-header {
     width: 100%;
 }
 
+button.toc-group-header {
+    border: none;
+}
+
 /* ── Pill Buttons (from jiramntr .btn-loop / Johanna style) ──── */
 .btn-loop {
-    background: rgba(128, 128, 128, 0.08);
+    background: rgba(var(--neutral-rgb), 0.08);
     border: 1px solid var(--border-color);
     color: var(--text-color);
     height: 30px;
@@ -171,14 +190,14 @@ button.toc-group-header {
 
 #diagram svg {
     width: 100% !important;
-    max-height: 70vh;
+    max-height: 100%;
     height: auto !important;
     overflow: visible;
 }
 
 /* ── Chalkboard SVG overrides ────────────────────────────────── */
 #diagram .nodeLabel {
-    font-family: 'Caveat', cursive !important;
+    font-family: var(--font-hand) !important;
     font-size: 18px !important;
     font-weight: 600 !important;
     fill: var(--text-color) !important;
@@ -186,19 +205,20 @@ button.toc-group-header {
 }
 
 #diagram .edgeLabel {
-    font-family: 'Caveat', cursive !important;
+    font-family: var(--font-hand) !important;
     font-size: 14px !important;
 }
 
 /* Chalk-white arrow lines */
+/* !important: Mermaid writes inline styles on its SVG; a class rule cannot win otherwise */
 #diagram .flowchart-link {
-    stroke: #999 !important;
+    stroke: var(--chalk-line) !important;
     stroke-width: 1.5px !important;
 }
 
 /* Chalk marker arrowheads */
 #diagram marker path {
-    fill: #999 !important;
+    fill: var(--chalk-line) !important;
 }
 
 /* ── 3 Node Types: drill / doc / static ────────────────────── */
@@ -211,7 +231,7 @@ button.toc-group-header {
 
 /* DRILL nodes — golden border + shadow (click to go deeper) */
 #diagram .node-drill {
-    filter: drop-shadow(3px 3px 0px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 4px rgba(var(--warning-rgb), 0.4));
+    filter: drop-shadow(3px 3px 0px rgba(var(--shadow-rgb), 0.4)) drop-shadow(0 0 4px rgba(var(--warning-rgb), 0.4));
 }
 
 #diagram .node-drill .nodeLabel {
@@ -219,12 +239,12 @@ button.toc-group-header {
 }
 
 #diagram .node-drill:hover {
-    filter: drop-shadow(3px 3px 0px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(var(--warning-rgb), 0.6)) brightness(1.3);
+    filter: drop-shadow(3px 3px 0px rgba(var(--shadow-rgb), 0.5)) drop-shadow(0 0 10px rgba(var(--warning-rgb), 0.6)) brightness(1.3);
 }
 
 /* DOC nodes — blue border + shadow (click to view docs) */
 #diagram .node-doc {
-    filter: drop-shadow(3px 3px 0px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 4px rgba(var(--info-rgb), 0.4));
+    filter: drop-shadow(3px 3px 0px rgba(var(--shadow-rgb), 0.4)) drop-shadow(0 0 4px rgba(var(--info-rgb), 0.4));
 }
 
 #diagram .node-doc .nodeLabel {
@@ -232,7 +252,7 @@ button.toc-group-header {
 }
 
 #diagram .node-doc:hover {
-    filter: drop-shadow(3px 3px 0px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(var(--info-rgb), 0.6)) brightness(1.3);
+    filter: drop-shadow(3px 3px 0px rgba(var(--shadow-rgb), 0.5)) drop-shadow(0 0 10px rgba(var(--info-rgb), 0.6)) brightness(1.3);
 }
 
 /* STATIC nodes — default, no glow */
@@ -334,7 +354,7 @@ button.toc-group-header {
     width: 100%;
     height: auto;
     border-radius: 8px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 4px 24px rgba(var(--shadow-rgb), 0.5);
     user-select: none;
     -webkit-user-drag: none;
 }
@@ -388,7 +408,7 @@ button.toc-group-header {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 2px 8px rgba(var(--shadow-rgb), 0.4);
     border: 1px solid var(--border-color);
 }
 
@@ -411,7 +431,7 @@ button.toc-group-header {
     -webkit-backdrop-filter: blur(15px);
     border: 1px solid var(--border-color);
     border-radius: 16px;
-    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 8px 0 30px rgba(var(--shadow-rgb), 0.5);
     z-index: 1500;
     transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
@@ -566,20 +586,6 @@ button.toc-group-header {
     color: var(--accent-ink);
 }
 
-/* Scrollbar styling */
-.toc-tree::-webkit-scrollbar {
-    width: 4px;
-}
-
-.toc-tree::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 4px;
-}
-
-.toc-tree::-webkit-scrollbar-track {
-    background: transparent;
-}
-
 /* ── Table Panel (from jiramntr card pattern) ────────────────── */
 #table-panel {
     position: fixed;
@@ -589,7 +595,7 @@ button.toc-group-header {
     height: 100vh;
     background: var(--secondary-bg);
     border-left: 1px solid var(--border-color);
-    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.4);
+    box-shadow: -8px 0 30px rgba(var(--shadow-rgb), 0.4);
     z-index: 2000;
     overflow-y: auto;
     transform: translateX(100%);
@@ -685,7 +691,7 @@ button.toc-group-header {
 
 .col-type {
     color: var(--warning-color);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.8rem;
 }
 
@@ -695,7 +701,8 @@ button.toc-group-header {
 
 /* ── Footer (johanna footer pattern) ─────────────────────────── */
 footer {
-    height: var(--footer-h);
+    min-height: var(--footer-h);
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -751,11 +758,17 @@ footer {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 300px;
+    padding: 48px 16px;
     font-family: var(--font-hand);
     font-size: 1.5rem;
     color: var(--text-muted);
     animation: pulse 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading {
+        animation: none;
+    }
 }
 
 @keyframes pulse {
@@ -773,7 +786,7 @@ footer {
 /* ── Anchor Highlight (flash on scroll-to) ───────────────────── */
 @keyframes anchor-flash {
     0% {
-        background: rgba(255, 193, 7, 0.35);
+        background: rgba(var(--warning-rgb), 0.35);
     }
 
     100% {

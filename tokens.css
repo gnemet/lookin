@@ -35,6 +35,10 @@
     --teal-color: #1abc9c;
     --teal-rgb: 26, 188, 156;
     --white-rgb: 255, 255, 255;
+    --neutral-rgb: 128, 128, 128;      /* the pill buttons' faint wash */
+    --glow-green-rgb: 40, 60, 40;      /* the chalkboard background glows */
+    --glow-teal-rgb: 30, 50, 50;
+    --chalk-line: #999999;             /* diagram edges and arrowheads */
     --shadow-rgb: 0, 0, 0;
     --on-accent: #ffffff;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
