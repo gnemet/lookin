@@ -76,6 +76,13 @@
         document.getElementById('btn-back').addEventListener('click', goBack);
         document.getElementById('btn-lang').addEventListener('click', toggleLang);
         document.getElementById('btn-close-panel').addEventListener('click', closePanel);
+        // An in-document #slug link scrolls the doc panel to its heading; the page address stays (UA-X4).
+        $tableContent.addEventListener('click', (e) => {
+            const a = e.target.closest && e.target.closest('a[href^="#"]');
+            if (!a || !$tableContent.contains(a)) return;
+            e.preventDefault();
+            scrollToAnchor(decodeURIComponent(a.getAttribute('href').slice(1)));
+        });
         document.getElementById('btn-toc').addEventListener('click', toggleTOC);
         document.getElementById('btn-toc-close').addEventListener('click', toggleTOC);
         document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(ZOOM_STEP));
@@ -938,10 +945,31 @@
         }
     }
 
+    // GitHub's heading slug: lower case, every character that is not a letter, digit, space, - or _
+    // dropped, each space a dash; a repeat in the same document gets -1, -2 (UA-X4).
+    function headingSlug(raw, seen) {
+        const base = String(raw || '').toLowerCase()
+            .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/ /g, '-');
+        let slug = base;
+        for (let n = 1; Object.prototype.hasOwnProperty.call(seen, slug); n++) slug = base + '-' + n;
+        seen[slug] = true;
+        return slug;
+    }
+
     function renderMarkdown(mdText) {
         const m = window.marked;
         const base = m.Renderer.prototype;
         const renderer = new m.Renderer();
+        const seen = {};
+        // marked v5+ writes no heading id, so the config anchors (doc.md#slug) found nothing (UA-X4).
+        renderer.heading = function (text, level, raw) {
+            if (text && typeof text === 'object') {
+                const tok = text;
+                const inner = this.parser.parseInline(tok.tokens);
+                return '<h' + tok.depth + ' id="' + escapeHtml(headingSlug(tok.text, seen)) + '">' + inner + '</h' + tok.depth + '>\n';
+            }
+            return '<h' + level + ' id="' + escapeHtml(headingSlug(raw, seen)) + '">' + text + '</h' + level + '>\n';
+        };
         // marked v9 passes (text, …); v13+ passes one token object — accept both.
         renderer.html = function (tok) {
             return escapeHtml(tok && typeof tok === 'object' ? tok.text : tok);
