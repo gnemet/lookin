@@ -16,6 +16,7 @@
 #          UA-S6 body is a viewport-locked flex column; header / footer are not fixed or sticky.
 #          UA-X1 click regions, TOC items and group headers are buttons; group headers carry aria-expanded.
 #          UA-X2 keyboard zoom (+ - 0) and arrow pan in app.js; zoom / fit buttons in index.html.
+#          UA-X4 rendered headings carry slug ids; a delegated #anchor handler scrolls the doc panel (Node run).
 #          UA-X3 declared contrast pairs meet 4.5:1 (text) / 3:1 (non-text); a :focus-visible rule exists.
 #          UA-C1 every icon-only button has a tip and a label, and no text inside.
 #          UA-C2 no ph-robot glyph.
@@ -74,6 +75,36 @@ JS
 echo "$s2"
 fails=0
 grep -q '^FAIL' <<<"$s2" && fails=1
+
+# ── UA-X4: heading ids (Node run) and the in-panel #anchor handler (scan) ───
+x4=$(ROOT="$ROOT" node - <<'JS' 2>&1
+const fs = require('fs'), vm = require('vm'), root = process.env.ROOT;
+const noop = () => {};
+const el = () => ({ addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+  setAttribute: noop, appendChild: noop, replaceChildren: noop, style: {}, dataset: {} });
+const doc = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+  addEventListener: noop, createElement: el, documentElement: { lang: 'en' } };
+const ctx = { console: { log: noop, warn: noop, error: noop }, document: doc, location: { search: '' },
+  URLSearchParams, setTimeout, clearTimeout };
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(root + '/vendor/marked.min.js', 'utf8'), ctx);
+const src = fs.readFileSync(root + '/app.js', 'utf8');
+vm.runInContext(src, ctx);
+const out = ctx.lookInMarkdownHtml(['# Security Architecture', '### Folder ACL', '### RLS Tokens', '## Tables', '## Tables',
+  '## \u{1F9E0} ragdb — RAG Database', '## Partitions (by collection)'].join('\n\n'));
+const bad = [];
+for (const id of ['security-architecture', 'folder-acl', 'rls-tokens', 'tables', 'tables-1', '-ragdb--rag-database', 'partitions-by-collection']) {
+  if (!out.includes('id="' + id + '"')) bad.push('no heading id "' + id + '"');
+}
+const again = ctx.lookInMarkdownHtml('## Tables');
+if (!again.includes('id="tables"')) bad.push('slug counter leaks across documents');
+if (!/a\[href\^="#"\]/.test(src) || !/scrollToAnchor\(/.test(src.split('a[href^="#"]')[1] || '')) bad.push('no delegated a[href^="#"] handler that calls scrollToAnchor');
+console.log(bad.length ? 'FAIL UA-X4: ' + bad.join('; ') : 'ok   UA-X4: headings carry slug ids; #anchors scroll the panel');
+JS
+)
+echo "$x4"
+grep -q '^FAIL' <<<"$x4" && fails=1
 
 ROOT="$ROOT" python3 - <<'PY'
 import json, os, re, sys
