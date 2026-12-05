@@ -1,6 +1,9 @@
 # Increment — UI/UX audit fixes (2026-12-05)
 
-> Status: planned. Owner order 2026-12-05 ("finish them, use forks"): fix every FAIL row of
+> Status: built and verified. `scripts/tests/uiux_audit_test.sh` passes 17/17. It was committed red
+> first, with 125 FAIL lines. A headless-Chrome walk passed at 500 and 1400 px: keyboard drill-down,
+> zoom, pan and fit, the EN/HU switch, and no document scroll. The owner's acceptance walk is still
+> open (A9). Owner order 2026-12-05 ("finish them, use forks"): fix every FAIL row of
 > claude-base `docs/audits/2026-12-05-lookin-ui-ux-audit.md` (lookin `c1ca811`).
 > This increment lives in the tooltip spec folder because it is the folder for lookin's viewer chrome.
 > It is the nearest one; the tooltip contract itself (U1–U7) is unchanged.
