@@ -36,6 +36,7 @@ That's it. No others without an explicit conversation.
 | `app.js` | All JS — config loading, rendering, drill-down |
 | `style.css` | All CSS — dark theme only |
 | `tokens.css` | The one palette (`:root` tokens) — imported by `style.css`, linked by `landing.html` |
+| `i18n.json` | The viewer chrome's texts, `en` and `hu` with the same keys (`data-i18n*` attributes) |
 | `landing.css` | The landing page's CSS (colours only from `tokens.css`) |
 | `configs/<project>.yaml` | Per-project diagram + catalog config |
 | `catalogs/<project>/*.yaml` | Per-project drill-down catalog |

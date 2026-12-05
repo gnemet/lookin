@@ -51,7 +51,7 @@ The five root files; no `--delete` (it would wipe the sibling subdirectories).
 
 ```yaml
 config:
-  src:  ["index.html", "app.js", "tooltip.js", "style.css", "tokens.css", "favicon.svg"]
+  src:  ["index.html", "app.js", "tooltip.js", "style.css", "tokens.css", "i18n.json", "favicon.svg"]
   dest: "${DEPLOY_RSYNC_HOST}:${DEPLOY_DIR}/"
   key:  "${DEPLOY_KEY}"
 ```

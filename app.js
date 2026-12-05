@@ -8,6 +8,7 @@
     let currentLayer = null;
     let history = [];
     let lang = 'en';
+    let strings = {};   // i18n.json: the chrome's texts, { en: {...}, hu: {...} } (C-04)
 
     // ── DOM refs ────────────────────────────────────────────────
     const $diagram = document.getElementById('diagram');
@@ -19,8 +20,33 @@
     const $tocSidebar = document.getElementById('toc-sidebar');
 
     // ── Init ────────────────────────────────────────────────────
+    // A missing key shows the key itself, so a gap is visible, never a silent English fallback
+    function t(key, vars) {
+        let text = (strings[lang] && strings[lang][key]) || key;
+        for (const [k, v] of Object.entries(vars || {})) text = text.replace('{' + k + '}', v);
+        return text;
+    }
+
+    function applyI18n() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-tip]').forEach(n => n.setAttribute('data-tip', t(n.dataset.i18nTip)));
+        document.querySelectorAll('[data-i18n-label]').forEach(n => n.setAttribute('aria-label', t(n.dataset.i18nLabel)));
+        const lc = document.getElementById('layer-count');
+        if (lc && config && config.layers) lc.textContent = t('footer.layers', { n: config.layers.length });
+    }
+
     async function init() {
-        showStatus($diagram, 'Loading LookIn...');
+        try {
+            strings = await fetch('i18n.json').then(r => {
+                if (!r.ok) throw new Error(`i18n.json (${r.status})`);
+                return r.json();
+            });
+        } catch (err) {
+            console.error('LookIn i18n error:', err);
+        }
+        applyI18n();
+        showStatus($diagram, t('status.loading'));
 
         try {
             // Multi-enterprise: ?config=<name> (default: platform-base)
@@ -32,16 +58,14 @@
             });
             config = jsyaml.load(yamlText);
             document.title = `LookIn 🔍 — ${config.title || configName}`;
-            // Update footer layer count
-            const lc = document.getElementById('layer-count');
-            if (lc) lc.textContent = `${config.layers.length} layers`;
+            applyI18n();   // footer layer count
             const lu = document.getElementById('last-updated');
             if (lu) lu.textContent = new Date().toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
             setupEvents();
             buildTOC();
             await navigateTo('enterprise');
         } catch (err) {
-            showStatus($diagram, 'Error: ' + err.message);
+            showStatus($diagram, t('error.config'));
             console.error('LookIn init error:', err);
         }
     }
@@ -229,20 +253,16 @@
         return document.importNode(doc.documentElement, true);
     }
 
-    function showPanelError(text, detail) {
-        const p = el('p', 'panel-error', text);
-        if (detail) {
-            p.appendChild(document.createElement('br'));
-            p.appendChild(el('small', null, detail));
-        }
-        $tableContent.replaceChildren(p);
+    // The reader sees a message in the page's language; the raw error goes to the console (X-04)
+    function showPanelError(text) {
+        $tableContent.replaceChildren(el('p', 'panel-error', text));
         $tablePanel.classList.remove('hidden');
         $tablePanel.classList.add('visible');
     }
 
     // ── Render Diagram ──────────────────────────────────────────
     async function renderDiagram(layer) {
-        showStatus($diagram, 'Rendering...');
+        showStatus($diagram, t('status.rendering'));
 
         // Branch: explicit image mode
         if (layer.render === 'image' && layer.image) {
@@ -293,7 +313,7 @@
 
             console.log(`[LookIn] Rendered layer: ${layer.id}`);
         } catch (err) {
-            showStatus($diagram, 'Render error: ' + err.message);
+            showStatus($diagram, t('error.render'));
             console.error('Render error:', err);
         }
     }
@@ -371,7 +391,7 @@
 
             console.log(`[LookIn] Rendered image layer: ${layer.id} (${layer.clickRegions?.length || 0} click regions)`);
         } catch (err) {
-            showStatus($diagram, 'Image error: ' + err.message);
+            showStatus($diagram, t('error.image'));
             console.error('Image render error:', err);
         }
     }
@@ -558,13 +578,13 @@
 
                 if (firstVal.type || firstVal.desc) {
                     // Enriched format: { col_name: { type, desc } }
-                    for (const h of ['Column', 'Type', 'Description']) headRow.appendChild(el('th', null, h));
+                    for (const h of [t('table.column'), t('table.type'), t('table.description')]) headRow.appendChild(el('th', null, h));
                     for (const [colName, colConfig] of Object.entries(columnsObj)) {
                         addRow([['col-name', colName], ['col-type', colConfig.type || ''], ['col-desc', colConfig.desc || '']]);
                     }
                 } else {
                     // Old datagrid format: { col_name: { labels: {en, hu} } }
-                    for (const h of ['Column', 'Label (EN)', 'Label (HU)']) headRow.appendChild(el('th', null, h));
+                    for (const h of [t('table.column'), t('table.label_en'), t('table.label_hu')]) headRow.appendChild(el('th', null, h));
                     for (const [colName, colConfig] of Object.entries(columnsObj)) {
                         addRow([['col-name', colName], ['col-desc', colConfig.labels?.en || colName], ['col-desc', colConfig.labels?.hu || '']]);
                     }
@@ -580,7 +600,8 @@
             $tablePanel.classList.remove('hidden');
             $tablePanel.classList.add('visible');
         } catch (err) {
-            showPanelError('Catalog not found: ' + catalogFile, err.message);
+            console.error('Catalog error:', err);
+            showPanelError(t('error.catalog', { name: catalogFile }));
         }
     }
 
@@ -620,7 +641,8 @@
                 scrollToAnchor(anchor);
             }
         } catch (err) {
-            showPanelError('Doc not found: docs/' + docFile, err.message);
+            console.error('Doc error:', err);
+            showPanelError(t('error.doc', { name: 'docs/' + docFile }));
         }
     }
 
@@ -876,10 +898,17 @@
         }
     }
 
+    // Re-applies every chrome text and layer title; the switch keeps its glyph (C-05)
     function toggleLang() {
         lang = lang === 'en' ? 'hu' : 'en';
-        document.getElementById('btn-lang').textContent = lang === 'en' ? '🌐' : '🇭🇺';
-        updateTitle();
+        applyI18n();
+        if (currentLayer) {
+            updateTitle();
+            buildTOC();
+            updateTOC(currentLayer.id);
+            const img = $diagram.querySelector('.image-layer img');
+            if (img) img.alt = (lang === 'hu' && currentLayer.title_hu) ? currentLayer.title_hu : currentLayer.title;
+        }
     }
 
     function escapeHtml(str) {

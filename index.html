@@ -17,10 +17,10 @@
     <!-- Top Header (jiramntr .top-header pattern) -->
     <header>
         <div class="header-left">
-            <button id="btn-toc" class="btn-loop" data-tip="Layer Tree (T)" aria-label="Layer Tree (T)">
-                <i class="ph ph-list-bullets"></i>
+            <button id="btn-toc" class="btn-loop" data-i18n-tip="tip.toc" data-i18n-label="tip.toc">
+                <i class="ph ph-list-bullets" aria-hidden="true"></i>
             </button>
-            <i class="ph ph-magnifying-glass logo"></i>
+            <i class="ph ph-magnifying-glass logo" aria-hidden="true"></i>
             <h1>LookIn</h1>
             <span class="header-separator">|</span>
         </div>
@@ -37,17 +37,14 @@
             <button id="btn-zoom-fit" class="btn-loop" data-i18n-tip="tip.zoom_fit" data-i18n-label="tip.zoom_fit">
                 <i class="ph ph-frame-corners" aria-hidden="true"></i>
             </button>
-            <button id="btn-lang" class="btn-loop" data-tip="Toggle EN/HU">
-                <i class="ph ph-globe"></i>
-                <span id="lang-label">EN</span>
+            <button id="btn-lang" class="btn-loop" data-i18n-tip="tip.lang" data-i18n-label="tip.lang">
+                <i class="ph ph-translate" aria-hidden="true"></i>
             </button>
-            <button id="btn-back" class="btn-loop" data-tip="Go back (Escape)">
-                <i class="ph ph-arrow-left"></i>
-                <span>Back</span>
+            <button id="btn-back" class="btn-loop" data-i18n-tip="tip.back" data-i18n-label="tip.back">
+                <i class="ph ph-arrow-left" aria-hidden="true"></i>
             </button>
-            <button id="btn-home" class="btn-loop" data-tip="Back to overview">
-                <i class="ph ph-house"></i>
-                <span>Home</span>
+            <button id="btn-home" class="btn-loop" data-i18n-tip="tip.home" data-i18n-label="tip.home">
+                <i class="ph ph-house" aria-hidden="true"></i>
             </button>
         </div>
     </header>
@@ -55,8 +52,8 @@
     <!-- TOC sidebar (Johanna-inspired left panel) -->
     <nav id="toc-sidebar" class="toc-sidebar">
         <div class="toc-header">
-            <span class="toc-title">🗺️ Layers</span>
-            <button id="btn-toc-close" class="btn-loop"><i class="ph ph-caret-left"></i></button>
+            <span class="toc-title"><i class="ph ph-stack" aria-hidden="true"></i> <span data-i18n="toc.title"></span></span>
+            <button id="btn-toc-close" class="btn-loop" data-i18n-tip="tip.toc_close" data-i18n-label="tip.toc_close"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
         </div>
         <div id="toc-tree" class="toc-tree"></div>
     </nav>
@@ -70,7 +67,7 @@
     <aside id="table-panel" class="hidden">
         <div class="panel-header">
             <h3 id="table-name"></h3>
-            <button id="btn-close-panel" class="btn-loop"><i class="ph ph-x"></i></button>
+            <button id="btn-close-panel" class="btn-loop" data-i18n-tip="tip.panel_close" data-i18n-label="tip.panel_close"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <div id="table-content"></div>
     </aside>
@@ -87,7 +84,7 @@
         <span class="footer-sep">|</span>
         <span class="footer-item" id="last-updated"></span>
         <span class="footer-sep">|</span>
-        <span class="hint">Click to drill down · Esc to go back · Scroll to zoom</span>
+        <span class="hint" data-i18n="footer.hint"></span>
     </footer>
 
     <script src="tooltip.js"></script>
