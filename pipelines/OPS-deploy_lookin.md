@@ -30,6 +30,7 @@ ensure_dir → sync_core → sync_configs → sync_vendor → sync_layers
 name:    "OPS-deploy_lookin"
 code:    OPS-deploy-lookin
 trigger: manual
+tenant: lookin
 description: |
   Deploy static LookIn assets to ${DEPLOY_DIR} and symlink into registered
   projects. No build step (A: lookin must stay static). Connection from env vars.
