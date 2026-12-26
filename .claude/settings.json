@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'REPO=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --show-toplevel 2>/dev/null) && S=\"$(dirname \"$REPO\")/.claude/hooks/pre-push-audit.sh\" && [ -f \"$S\" ] && bash \"$S\" || true'",
+            "command": "bash -c 'C=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); S=\"$(dirname \"$(dirname \"$C\")\")/.claude/hooks/pre-push-audit.sh\"; [ -f \"$S\" ] || exit 0; exec bash \"$S\"'",
             "timeout": 30
           }
         ]
